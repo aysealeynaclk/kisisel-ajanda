@@ -226,6 +226,8 @@
 </div>
 
 <div class="backup">
+  <button class="link" id="notifyBtn">Bildirimleri aç</button>
+  <span>·</span>
   <button class="link" id="exportBtn">Yedekle (JSON)</button>
   <span>·</span>
   <button class="link" id="importBtn">Geri Yükle</button>
@@ -1067,6 +1069,39 @@
   });
   $('#drawBtn').addEventListener('click', enterPageDraw);
   $('#drawDone').addEventListener('click', exitPageDraw);
+
+  /* ================= Bildirimler (sayfa açıkken) ================= */
+  const notified = new Set();
+  function updateNotifyBtn() {
+    const b = $('#notifyBtn');
+    if (!('Notification' in window)) { b.textContent = 'Bildirim desteklenmiyor'; b.disabled = true; return; }
+    b.textContent = Notification.permission === 'granted' ? 'Bildirimler açık' : 'Bildirimleri aç';
+  }
+  $('#notifyBtn').addEventListener('click', async () => {
+    if (!('Notification' in window)) return;
+    if (Notification.permission !== 'granted') await Notification.requestPermission();
+    updateNotifyBtn();
+  });
+  function checkReminders() {
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    const now = new Date();
+    const hm = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+    const k = keyOf(now);
+    const d = getDay(k);
+    const fire = (key, title, body) => {
+      if (notified.has(key)) return;
+      notified.add(key);
+      new Notification(title, { body, tag: key });
+    };
+    medsOn(k).forEach(m => {
+      if (m.time === hm && !d.meds[m.id]) fire(`${k}-m-${m.id}-${hm}`, `İlaç: ${m.name}`, `Saat ${m.time}`);
+    });
+    d.events.forEach(ev => {
+      if (ev.time === hm) fire(`${k}-e-${ev.id}-${hm}`, `Etkinlik: ${ev.title}`, `Saat ${ev.time}`);
+    });
+  }
+  setInterval(checkReminders, 20000);
+  updateNotifyBtn();
 
   /* ================= Başlat ================= */
   (async function init() {
