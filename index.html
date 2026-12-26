@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Kişisel Dijital Ajanda</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #FAF9F6;
+    --paper: #FFFFFF;
+    --line: #E5E7EB;
+    --ink: #1F2937;
+    --muted: #9CA3AF;
+    --soft: #F5F5F4;
+    --green: #16A34A;
+    --shadow: 0 1px 2px rgba(0,0,0,.04), 0 10px 30px rgba(0,0,0,.05);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 14px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    padding-bottom: 44px;
+  }
+  button, input, textarea { font: inherit; color: inherit; }
+
+  .app { max-width: 1180px; margin: 0 auto; padding: 16px; }
+  .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); padding: 3px; }
+  .seg button { border: 0; background: none; padding: 7px 16px; border-radius: 999px; color: var(--muted); cursor: pointer; font-size: 13px; }
+  .seg button.on { background: var(--ink); color: var(--paper); }
+  .nav { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .nav .arrow { width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 50%; background: var(--paper); cursor: pointer; font-size: 18px; line-height: 1; }
+  .nav .label { min-width: 200px; text-align: center; font-size: 14px; font-weight: 500; }
+
+  .btn { border: 1px solid var(--ink); background: transparent; padding: 8px 14px; border-radius: 999px; font-size: 13px; cursor: pointer; }
+  .btn.primary { background: var(--ink); color: var(--paper); }
+  .btn.ghost { border-color: var(--line); }
+  .btn.small { padding: 5px 12px; }
+  .link { background: none; border: 0; padding: 0; cursor: pointer; font-size: 12px; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--muted); }
+  a.link { display: inline-block; }
+  .x { border: 0; background: none; color: var(--muted); font-size: 18px; cursor: pointer; line-height: 1; padding: 2px 4px; }
+  .x:hover { color: var(--ink); }
+  .muted { color: var(--muted); font-size: 12px; }
+  .hint { color: var(--muted); font-size: 12px; margin: 8px 0 0; }
+  .ln { border: 0; border-bottom: 1px solid var(--line); background: transparent; padding: 6px 2px; outline: none; font-size: 14px; min-width: 0; }
+  .ln:focus { border-bottom-color: var(--ink); }
+  .box { width: 100%; border: 1px solid var(--line); border-radius: 6px; background: transparent; padding: 10px; resize: vertical; outline: none; }
+  .box:focus { border-color: var(--ink); }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+  .grow { flex: 1; min-width: 120px; }
+
+  /* ---------- Aylık: açık defter ---------- */
+  .book { display: flex; background: var(--paper); border: 1px solid var(--line); border-radius: 6px; box-shadow: var(--shadow); min-height: 640px; }
+  .page { display: flex; flex-direction: column; position: relative; flex: 1 1 0; min-width: 0; }
+  .left::after { content: ""; position: absolute; top: 0; bottom: 0; right: 0; width: 16px; background: linear-gradient(to left, rgba(0,0,0,.045), transparent); pointer-events: none; }
+  .heads { display: grid; border-bottom: 1px solid var(--line); }
+  .th { padding: 10px 8px 8px; display: flex; flex-direction: column; gap: 1px; border-right: 1px solid var(--line); }
+  .th:last-child { border-right: 0; }
+  .th span { font-size: 12px; font-weight: 500; }
+  .th small { font-size: 10px; color: var(--muted); letter-spacing: .04em; }
+  .gbody { display: grid; flex: 1; border-left: 1px solid var(--line); }
+  .cell { position: relative; padding: 6px 7px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); cursor: pointer; overflow: hidden; min-width: 0; }
+  .cell:hover, .cell:focus-visible { background: var(--soft); outline: none; }
+  .cell.out .num { opacity: .3; }
+  .num { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 4px; border-radius: 50%; font-size: 12px; font-weight: 500; }
+  .num.today { background: var(--ink); color: var(--paper); }
+  .prev { font-size: 11px; color: var(--muted); margin-top: 4px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; padding-right: 30px; word-break: break-word; }
+  .thumb { position: absolute; right: 6px; bottom: 6px; width: 26px; height: 26px; object-fit: cover; border: 1px solid var(--line); border-radius: 2px; background: #fff; }
+  .dot { position: absolute; top: 10px; right: 10px; width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+
+  .edge { flex: 0 0 230px; border-left: 1px dashed var(--line); padding: 18px 16px; display: flex; flex-direction: column; gap: 16px; }
+  .bigno { font-size: 64px; font-weight: 300; line-height: .9; letter-spacing: -.03em; }
+  .bigno.sm { font-size: 44px; }
+  .mname { font-size: 14px; font-weight: 500; }
+  .myear { font-size: 12px; color: var(--muted); }
+  .minis { display: flex; flex-direction: column; gap: 14px; }
+  .mini { font-size: 10px; }
+  .mtitle { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+  .mh, .mg { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; }
+  .mh span { font-size: 9px; color: var(--muted); padding-bottom: 2px; }
+  .mg span { padding: 3px 0; border-radius: 50%; line-height: 1.2; }
+  .mg .md { cursor: pointer; }
+  .mg .md:hover { background: var(--soft); }
+  .mg .t { background: var(--ink); color: var(--paper); }
+
+  /* ---------- Haftalık: 2 x 4 kutu ---------- */
+  .wgrid { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--paper); border-top: 1px solid var(--line); border-left: 1px solid var(--line); border-radius: 0; box-shadow: var(--shadow); }
+  .wbox { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 14px; min-height: 250px; position: relative; cursor: pointer; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+  .wbox[data-key]:hover { background: var(--soft); }
+  .wbox.whead { cursor: default; gap: 6px; }
+  .wtop { display: flex; align-items: center; gap: 8px; }
+  .wname { font-size: 12px; font-weight: 500; }
+  .wname small { color: var(--muted); font-weight: 400; }
+  .wtop .dot { position: static; margin-left: auto; }
+  .wnote { margin: 0; white-space: pre-line; font-size: 12px; display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; word-break: break-word; }
+  .wempty { margin: 0; color: var(--muted); font-size: 12px; }
+  .wev { margin: 0; padding: 0; list-style: none; font-size: 12px; display: flex; flex-direction: column; gap: 3px; }
+  .wev b { font-weight: 500; color: var(--muted); margin-right: 4px; }
+  .wfoot { margin-top: auto; display: flex; align-items: center; gap: 8px; }
+  .thumb2 { width: 44px; height: 44px; object-fit: cover; border: 1px solid var(--line); border-radius: 2px; }
+  .wbox.whead .minis { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 6px; }
+
+  /* ---------- İlaçlarım ---------- */
+  .meds { display: grid; gap: 14px; max-width: 720px; margin: 0 auto; }
+  .card { background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 18px; }
+  .card h3 { margin: 0 0 12px; font-size: 14px; font-weight: 600; }
+  .card h3 small { color: var(--muted); font-weight: 400; margin-left: 6px; font-size: 12px; }
+  .item { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 0; border-bottom: 1px dotted var(--line); }
+  .item:last-child { border-bottom: 0; }
+  .acts { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .chk { display: flex; align-items: center; gap: 8px; cursor: pointer; padding: 4px 0; }
+  .chk input { width: 16px; height: 16px; accent-color: var(--green); }
+
+  /* ---------- Gün detay modalı (kağıt dokulu) ---------- */
+  .overlay { position: fixed; inset: 0; background: rgba(17,24,39,.35); display: none; align-items: flex-start; justify-content: center; padding: 24px 12px; overflow: auto; z-index: 50; }
+  .overlay.open { display: flex; }
+  .sheet { width: 100%; max-width: 560px; background-color: #FDFCF8; background-image: radial-gradient(rgba(0,0,0,.035) 1px, transparent 1px); background-size: 6px 6px; border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 20px 50px rgba(0,0,0,.15); padding: 22px; }
+  .sh-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; border-bottom: 1px solid var(--line); padding-bottom: 12px; margin-bottom: 4px; }
+  .sh-date { font-size: 18px; font-weight: 500; }
+  .sh-sub { font-size: 12px; color: var(--muted); }
+  .sec { padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .sec h4 { margin: 0 0 10px; font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .photo { width: 100%; max-height: 300px; object-fit: contain; border: 1px solid var(--line); border-radius: 4px; background: #fff; display: block; }
+  .photo-empty { height: 80px; border: 1px dashed var(--line); border-radius: 4px; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 12px; }
+  .foot { display: flex; justify-content: flex-end; padding-top: 14px; }
+
+  /* ---------- Yedekleme (sağ alt) ---------- */
+  .backup { position: fixed; right: 12px; bottom: 10px; display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); opacity: .75; }
+  .backup .link { color: var(--muted); text-decoration-color: var(--line); }
+
+  /* ---------- El yazısı, stickerlar, çip seçiciler ---------- */
+  .prev, .wnote, #note, #photoNote, .sh-date, .wname, .mname, .card h3, .th span { font-family: Caveat, cursive; }
+  .prev { font-size: 13px; }
+  .wnote { font-size: 16px; }
+  #note, #photoNote { font-size: 17px; }
+  .sh-date { font-size: 26px; }
+  .mname { font-size: 18px; }
+  .card h3 { font-size: 20px; }
+  .th span { font-size: 15px; }
+  .sticker-row { display: flex; flex-wrap: wrap; gap: 2px 4px; margin-top: 4px; font-size: 15px; line-height: 1.2; }
+  .sticker-row span { display: inline-block; transform: rotate(var(--r, 0deg)); }
+  .pal { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pal button { width: 36px; height: 36px; border: 1px dashed var(--line); border-radius: 8px; background: #fff; font-size: 18px; cursor: pointer; }
+  .pal button:hover { border-color: var(--ink); transform: rotate(-4deg); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .chips button { border: 1px solid var(--line); background: var(--paper); border-radius: 999px; padding: 4px 10px; font-size: 13px; cursor: pointer; }
+  .chips button.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+  /* ---------- Çizim katmanları ---------- */
+  [hidden] { display: none !important; }
+  .stage { position: relative; }
+  .pageimg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 30; }
+  .pagecv { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 40; touch-action: none; cursor: crosshair; }
+  .dr { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; z-index: 0; }
+  .cell .num, .cell .prev, .cell .sticker-row, .wbox .wtop, .wbox .wnote, .wbox .wempty, .wbox .wev, .wbox .wfoot, .wbox .sticker-row { position: relative; z-index: 1; }
+  #dayCv { display: block; width: 100%; height: auto; aspect-ratio: 600 / 360; border: 1px dashed var(--line); border-radius: 6px; touch-action: none; }
+  .ptbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .pbar { width: 120px; accent-color: var(--ink); vertical-align: middle; }
+  .pc { width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--line); cursor: pointer; padding: 0; }
+  .pc.on { box-shadow: 0 0 0 2px var(--paper), 0 0 0 3px var(--ink); }
+  .chips-btn { border: 1px solid var(--line); background: var(--paper); border-radius: 999px; padding: 4px 10px; font-size: 13px; cursor: pointer; }
+  .chips-btn.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .drawbar { position: fixed; left: 50%; transform: translateX(-50%); bottom: 12px; z-index: 70; background: var(--paper); border: 1px solid var(--line); border-radius: 999px; box-shadow: var(--shadow); padding: 8px 12px; display: flex; align-items: center; gap: 10px; max-width: 96vw; flex-wrap: wrap; justify-content: center; }
+  body.drawing .topbar { pointer-events: none; opacity: .35; }
+  body.drawing .backup { display: none; }
+
+  /* ---------- Listem ---------- */
+  .mylistwrap { background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 22px; box-shadow: var(--shadow); max-width: 900px; margin: 0 auto; }
+  .ltitle { font-family: Caveat, cursive; font-size: 32px; font-weight: 600; margin: 0 0 12px; }
+  .mylist { columns: 2; column-gap: 28px; }
+  .lrow { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--line); break-inside: avoid; padding: 2px 0; }
+  .lno { flex: 0 0 26px; text-align: right; color: var(--muted); font-size: 12px; }
+  .lin { flex: 1; min-width: 0; border: 0; background: transparent; font-family: Caveat, cursive; font-size: 19px; outline: none; padding: 4px 2px; }
+  .lin:focus { background: var(--soft); }
+
+  /* ---------- Telefon genişliği ---------- */
+  @media (max-width: 760px) {
+    .app { padding: 12px; }
+    .nav .label { min-width: 0; font-size: 13px; }
+    .book { flex-direction: column; min-height: 0; }
+    .left::after { display: none; }
+    .gbody { grid-template-rows: auto !important; }
+    .cell { min-height: 78px; }
+    .edge { flex: none; border-left: 0; border-top: 1px dashed var(--line); padding: 14px; }
+    .edge .minis { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .bigno { font-size: 48px; }
+    .wgrid { grid-template-columns: repeat(2, 1fr); }
+    .wbox { min-height: 0; }
+    .wbox.whead { grid-column: span 2; }
+    .sheet { padding: 18px; }
+    .mylist { columns: 1; }
+    .mylistwrap { padding: 14px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="seg" role="tablist">
+      <button data-view="month" class="on">Aylık</button>
+      <button data-view="week">Haftalık</button>
+      <button data-view="meds">İlaçlarım</button>
+      <button data-view="list">Listem</button>
+    </div>
+    <button class="btn small" id="drawBtn">✎ Çiz</button>
+    <div class="nav" id="nav">
+      <button class="arrow" id="prev" aria-label="Önceki">‹</button>
+      <span class="label" id="navLabel"></span>
+      <button class="arrow" id="next" aria-label="Sonraki">›</button>
+      <button class="btn small" id="today">Bugün</button>
+    </div>
+  </header>
+  <div class="stage">
+    <main id="main"></main>
+    <img id="pageImg" class="pageimg" alt="" hidden />
+    <canvas id="pageCv" class="pagecv" hidden></canvas>
+  </div>
+</div>
+
+<div class="backup">
+  <button class="link" id="exportBtn">Yedekle (JSON)</button>
+  <span>·</span>
+  <button class="link" id="importBtn">Geri Yükle</button>
+  <input type="file" id="importFile" accept="application/json,.json" hidden />
+</div>
+
+<div class="drawbar" id="drawBar" hidden>
+  <div class="ptbar" id="pageTbar"></div>
+  <button class="btn primary small" id="drawDone">Bitti</button>
+</div>
+
+<!-- Gün Detay Modalı -->
+<div class="overlay" id="ov">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shDate">
+    <div class="sh-head">
+      <div>
+        <div class="sh-date" id="shDate"></div>
+        <div class="sh-sub" id="shSub"></div>
+      </div>
+      <button class="x" id="shClose" aria-label="Kapat">×</button>
+    </div>
+
+    <section class="sec">
+      <h4>Günlük Notlar · Notes</h4>
+      <textarea class="box" id="note" rows="4" placeholder="Bugün neler oldu?"></textarea>
+      <div class="acts" id="noteActs" style="margin-top:8px"></div>
+    </section>
+
+    <section class="sec">
+      <h4>Etkinlikler · Events</h4>
+      <div id="evList"></div>
+      <div class="row">
+        <input class="ln grow" id="evTitle" type="text" placeholder="Başlık / Title" maxlength="120" />
+        <input class="ln" id="evTime" type="time" value="09:00" />
+        <button class="btn small" id="evAdd">Ekle</button>
+      </div>
+    </section>
+
+    <section class="sec">
+      <h4>Fotoğraf · Photo</h4>
+      <div id="photoBox"></div>
+      <div class="row">
+        <label class="btn small ghost">Fotoğraf Seç<input type="file" id="photoIn" accept="image/*" hidden /></label>
+        <button class="link" id="photoDel">Kaldır</button>
+      </div>
+      <textarea class="box" id="photoNote" rows="2" placeholder="Kısa anı notu..." style="margin-top:8px"></textarea>
+    </section>
+
+    <section class="sec">
+      <h4>Çizim · Draw</h4>
+      <div id="dayTbar" class="ptbar" style="margin-bottom:8px"></div>
+      <canvas id="dayCv" width="600" height="360"></canvas>
+    </section>
+
+    <section class="sec">
+      <h4>Stickerlar · Stickers</h4>
+      <div id="stkList" class="sticker-row" style="font-size:22px;margin:0 0 10px"></div>
+      <div class="pal" id="stkPal"></div>
+    </section>
+
+    <section class="sec">
+      <h4>İlaç Takibi · Medication</h4>
+      <div id="medList"></div>
+      <label class="chk" style="margin-top:6px"><input type="checkbox" id="alarmOpt" /> <span>Takvim dosyalarına 15 dk önce alarm ekle</span></label>
+    </section>
+
+    <div class="foot"><button class="btn primary" id="shSave">Kaydet ve Kapat</button></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ================= Yardımcılar ================= */
+  const $ = s => document.querySelector(s);
+  const $$ = s => Array.from(document.querySelectorAll(s));
+  const TR_M = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+  const EN_M = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const TR_D = ['Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi','Pazar'];
+  const EN_D = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+  const EN_SHORT = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const TR_SHORT = ['Pt','Sa','Ça','Pe','Cu','Ct','Pz'];
+
+  const pad = n => String(n).padStart(2, '0');
+  const keyOf = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const parseKey = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
+  const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+  const startOfToday = () => { const t = new Date(); return new Date(t.getFullYear(), t.getMonth(), t.getDate()); };
+  const mondayOf = d => addDays(d, -((d.getDay() + 6) % 7));
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+  const firstLine = s => ((s || '').trim().split(/\r?\n/)[0]) || '';
+  const fmtLong = d => `${d.getDate()} ${TR_M[d.getMonth()]} ${d.getFullYear()}`;
+  function isoWeek(date) {
+    const t = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+    const day = t.getUTCDay() || 7;
+    t.setUTCDate(t.getUTCDate() + 4 - day);
+    const y0 = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
+    return Math.ceil(((t - y0) / 86400000 + 1) / 7);
+  }
+
+  /* ================= Durum ================= */
+  const STICKERS = ['⭐','❤️','🌸','🌿','☀️','🌙','📌','✨','🏃','💧','📚','🍰','☕','🎉','🌧️','💪','🎈','🦋'];
+  const ICONS = ['💊','🏃','💧','📖','🧘','🌿','⭐','🍎','🎨','🛏️'];
+  const PENS = ['#1F2937', '#6B7280', '#92400E', '#E11D48', '#F43F5E', '#F97316', '#F59E0B', '#FACC15', '#16A34A', '#14B8A6', '#2563EB', '#7C3AED', '#DB2777'];
+  const pens = { day: { color: PENS[0], size: 3, eraser: false }, page: { color: PENS[0], size: 3, eraser: false } };
+  let formDays = [], formIcon = '';
+
+  const state = { view: 'month', anchor: startOfToday(), days: new Map(), meds: [], openKey: null, list: Array(100).fill('') };
+
+  const newDay = k => ({ date: k, note: '', events: [], photo: null, photoNote: '', meds: {}, stickers: [], drawing: '' });
+  const getDay = k => state.days.get(k) || newDay(k);
+  const isEmpty = d => !d.note.trim() && !d.events.length && !d.photo && !d.photoNote.trim() && !Object.values(d.meds).some(Boolean) && !(d.stickers && d.stickers.length) && !d.drawing;
+  async function saveDay(d) {
+    if (isEmpty(d)) { state.days.delete(d.date); await dbDel('days', d.date); }
+    else { state.days.set(d.date, d); await dbPut('days', d); }
+  }
+  const medsDone = d => !!d && medsOn(d.date).length > 0 && medsOn(d.date).every(m => d.meds[m.id]);
+  const medCount = (k, d) => { const on = medsOn(k); return on.length ? `İlaç ${on.filter(m => d && d.meds[m.id]).length}/${on.length}` : ''; };
+  const sortMeds = () => state.meds.sort((a, b) => a.time.localeCompare(b.time));
+
+  /* ================= IndexedDB ================= */
+  let dbp = null;
+  function openDB() {
+    if (!dbp) dbp = new Promise((res, rej) => {
+      const r = indexedDB.open('ajanda-db', 2);
+      r.onupgradeneeded = () => {
+        const db = r.result;
+        if (!db.objectStoreNames.contains('days')) db.createObjectStore('days', { keyPath: 'date' });
+        if (!db.objectStoreNames.contains('meds')) db.createObjectStore('meds', { keyPath: 'id' });
+        if (!db.objectStoreNames.contains('lists')) db.createObjectStore('lists', { keyPath: 'id' });
+      };
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    });
+    return dbp;
+  }
+  const req = r => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+  async function dbAll(store) { const db = await openDB(); return req(db.transaction(store, 'readonly').objectStore(store).getAll()); }
+  async function dbPut(store, val) { const db = await openDB(); return req(db.transaction(store, 'readwrite').objectStore(store).put(val)); }
+  async function dbDel(store, key) { const db = await openDB(); return req(db.transaction(store, 'readwrite').objectStore(store).delete(key)); }
+  async function dbReplaceAll(store, items) {
+    const db = await openDB();
+    return new Promise((res, rej) => {
+      const t = db.transaction(store, 'readwrite');
+      const s = t.objectStore(store);
+      s.clear();
+      items.forEach(i => s.put(i));
+      t.oncomplete = () => res();
+      t.onerror = () => rej(t.error);
+      t.onabort = () => rej(t.error);
+    });
+  }
+  async function loadAll() {
+    const days = await dbAll('days');
+    days.forEach(d => { d.stickers = d.stickers || []; });
+    state.days = new Map(days.map(d => [d.date, d]));
+    state.meds = (await dbAll('meds')).map(m => ({ icon: '', days: [], ...m }));
+    const rec = (await dbAll('lists')).find(x => x.id === 'mylist');
+    state.list = Array.from({ length: 100 }, (_, i) => (rec && rec.items && rec.items[i]) || '');
+    sortMeds();
+  }
+
+  /* ================= Fotoğraf sıkıştırma (Canvas, max 800px) ================= */
+  function compressImage(file, max = 800) {
+    return new Promise((res, rej) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        const s = Math.min(1, max / Math.max(img.width, img.height));
+        const c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(img.width * s));
+        c.height = Math.max(1, Math.round(img.height * s));
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        res(c.toDataURL('image/jpeg', 0.8));
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('Görsel okunamadı')); };
+      img.src = url;
+    });
+  }
+
+  /* ================= RFC 5545 (.ics) ================= */
+  const icsLocal = d => `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`;
+  const icsStamp = () => new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+  const compact = k => k.replace(/-/g, '');
+  function timedRange(k, time, mins) {
+    const [y, mo, da] = k.split('-').map(Number);
+    const [h, mi] = time.split(':').map(Number);
+    const s = new Date(y, mo - 1, da, h, mi);
+    return { start: icsLocal(s), end: icsLocal(new Date(s.getTime() + mins * 60000)) };
+  }
+  function allDayRange(k) {
+    return { start: compact(k), end: compact(keyOf(addDays(parseKey(k), 1))) };
+  }
+  const icsEsc = s => String(s ?? '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r\n|\r|\n/g, '\\n');
+  function fold(line) { // RFC 5545: en fazla 75 oktet, devam satırı boşlukla başlar
+    const enc = new TextEncoder();
+    let out = '', cur = '', bytes = 0;
+    for (const ch of line) {
+      const b = enc.encode(ch).length;
+      if (bytes + b > 75) { out += cur + '\r\n'; cur = ' '; bytes = 1; }
+      cur += ch; bytes += b;
+    }
+    return out + cur;
+  }
+  function buildIcs(events) {
+    const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Kisisel Dijital Ajanda//TR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
+    const stamp = icsStamp();
+    for (const e of events) {
+      L.push('BEGIN:VEVENT', `UID:${e.uid}@ajanda.local`, `DTSTAMP:${stamp}`);
+      L.push(e.allDay ? `DTSTART;VALUE=DATE:${e.dtstart}` : `DTSTART:${e.dtstart}`);
+      L.push(e.allDay ? `DTEND;VALUE=DATE:${e.dtend}` : `DTEND:${e.dtend}`);
+      L.push(`SUMMARY:${icsEsc(e.summary)}`);
+      if (e.description) L.push(`DESCRIPTION:${icsEsc(e.description)}`);
+      if (e.rrule) L.push(`RRULE:${e.rrule}`);
+      if (e.alarm) L.push('BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${icsEsc(e.summary)}`, 'TRIGGER:-PT15M', 'END:VALARM');
+      L.push('END:VEVENT');
+    }
+    L.push('END:VCALENDAR');
+    return L.map(fold).join('\r\n') + '\r\n';
+  }
+  function gcalUrl(title, range, details, recur) {
+    const p = new URLSearchParams({ action: 'TEMPLATE', text: title, dates: `${range.start}/${range.end}`, details: details || '' });
+    if (recur) p.set('recur', recur);
+    return 'https://calendar.google.com/calendar/render?' + p.toString();
+  }
+  function downloadFile(name, text, type) {
+    const url = URL.createObjectURL(new Blob([text], { type }));
+    const a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  }
+  const downloadIcs = (name, text) => downloadFile(name, text, 'text/calendar;charset=utf-8');
+  const alarmOn = () => $('#alarmOpt').checked;
+  const safeName = s => (s || '').replace(/[^\w-]+/g, '_').slice(0, 40) || 'takvim';
+
+  const wdIdx = d => (d.getDay() + 6) % 7;
+  const medsOn = k => state.meds.filter(m => !m.days || !m.days.length || m.days.includes(wdIdx(parseKey(k))));
+  const daysLabel = m => (!m.days || !m.days.length) ? 'Her gün' : m.days.map(i => TR_SHORT[i]).join(' ');
+  const rruleOf = m => (!m.days || !m.days.length) ? 'FREQ=DAILY' : 'FREQ=WEEKLY;BYDAY=' + m.days.map(i => ['MO','TU','WE','TH','FR','SA','SU'][i]).join(',');
+  const tilt = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) | 0; return (h % 11) - 5; };
+  const stHtml = s => `<span style="--r:${tilt(s.id)}deg">${esc(s.e)}</span>`;
+
+  /* ================= Çizim ================= */
+  function toolbarHtml(p) {
+    const o = pens[p];
+    const cols = PENS.map(c => `<button type="button" class="pc${!o.eraser && o.color === c ? ' on' : ''}" style="background:${c}" data-p="${p}" data-act="col" data-col="${c}" aria-label="Renk"></button>`).join('');
+    return `${cols}
+      <input type="range" class="pbar" min="1" max="20" step="1" value="${o.size}" data-p="${p}" data-act="size" aria-label="Kalınlık" />
+      <button type="button" class="chips-btn${o.eraser ? ' on' : ''}" data-p="${p}" data-act="eraser">silgi</button>
+      <button type="button" class="chips-btn" data-p="${p}" data-act="undo">geri al</button>
+      <button type="button" class="chips-btn" data-p="${p}" data-act="clear">temizle</button>`;
+  }
+  function attachPad(cv, p, onChange) {
+    const ctx = cv.getContext('2d');
+    const scale = p === 'page' ? 2 : 1;
+    const stack = [];
+    let drawing = false, last = null;
+    const pos = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * (cv.width / r.width), y: (e.clientY - r.top) * (cv.height / r.height) }; };
+    const style = () => {
+      const o = pens[p];
+      ctx.globalCompositeOperation = o.eraser ? 'destination-out' : 'source-over';
+      ctx.strokeStyle = o.color; ctx.fillStyle = o.color;
+      ctx.lineWidth = o.size * 1.5 * scale; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    };
+    const paint = (url, after) => {
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      if (!url) { if (after) after(); return; }
+      const img = new Image();
+      img.onload = () => { ctx.drawImage(img, 0, 0, cv.width, cv.height); if (after) after(); };
+      img.src = url;
+    };
+    cv.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      drawing = true;
+      stack.push(cv.toDataURL()); if (stack.length > 30) stack.shift();
+      cv.setPointerCapture(e.pointerId);
+      last = pos(e); style();
+      ctx.beginPath(); ctx.arc(last.x, last.y, ctx.lineWidth / 2, 0, Math.PI * 2); ctx.fill();
+    });
+    cv.addEventListener('pointermove', e => {
+      if (!drawing) return;
+      const pt = pos(e); style();
+      ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(pt.x, pt.y); ctx.stroke();
+      last = pt;
+    });
+    const end = () => { if (!drawing) return; drawing = false; ctx.globalCompositeOperation = 'source-over'; onChange(cv.toDataURL('image/png')); };
+    cv.addEventListener('pointerup', end);
+    cv.addEventListener('pointercancel', end);
+    return {
+      load: url => paint(url),
+      reset: () => { stack.length = 0; },
+      undo: () => { if (stack.length) paint(stack.pop(), () => onChange(cv.toDataURL('image/png'))); },
+      clear: () => { stack.push(cv.toDataURL()); paint('', () => onChange('')); }
+    };
+  }
+  function onDayDraw(url) {
+    const k = state.openKey;
+    if (!k) return;
+    const d = getDay(k);
+    d.drawing = url;
+    saveDay(d);
+  }
+  function onPageDraw(url) {
+    const pk = state.drawKey;
+    if (!pk) return;
+    const rec = { date: pk, drawing: url };
+    state.days.set(pk, rec);
+    dbPut('days', rec);
+  }
+  function pageKeyFor() {
+    const a = state.view === 'week' ? mondayOf(state.anchor) : state.anchor;
+    return `page:${a.getFullYear()}-${pad(a.getMonth() + 1)}`;
+  }
+  function enterPageDraw() {
+    const stage = $('.stage'), cv = $('#pageCv');
+    state.drawKey = pageKeyFor();
+    cv.width = stage.clientWidth * 2;
+    cv.height = stage.clientHeight * 2;
+    pads.page.reset();
+    pads.page.load((state.days.get(state.drawKey) || {}).drawing || '');
+    cv.hidden = false;
+    $('#pageImg').hidden = true;
+    $('#drawBar').hidden = false;
+    document.body.classList.add('drawing');
+  }
+  function exitPageDraw() {
+    $('#pageCv').hidden = true;
+    $('#drawBar').hidden = true;
+    document.body.classList.remove('drawing');
+    state.drawKey = null;
+    render();
+  }
+
+  /* ================= Takvim görünümleri ================= */
+  function miniCal(ref) {
+    const y = ref.getFullYear(), m = ref.getMonth();
+    const off = (new Date(y, m, 1).getDay() + 6) % 7;
+    const dim = new Date(y, m + 1, 0).getDate();
+    const todayKey = keyOf(new Date());
+    let cells = '';
+    for (let i = 0; i < off; i++) cells += '<span></span>';
+    for (let d = 1; d <= dim; d++) {
+      const k = `${y}-${pad(m + 1)}-${pad(d)}`;
+      cells += `<span class="md${k === todayKey ? ' t' : ''}" data-goto="${k}">${d}</span>`;
+    }
+    return `<div class="mini">
+      <div class="mtitle">${TR_M[m]} ${y} · ${EN_M[m]}</div>
+      <div class="mh">${TR_SHORT.map(x => `<span>${x}</span>`).join('')}</div>
+      <div class="mg">${cells}</div>
+    </div>`;
+  }
+
+  function dayCell(dt, out) {
+    const k = keyOf(dt);
+    const d = state.days.get(k);
+    const isToday = k === keyOf(new Date());
+    const note = d && d.note.trim() ? `<div class="prev">${esc(firstLine(d.note))}</div>` : '';
+    const thumb = d && d.photo ? `<img class="thumb" src="${d.photo}" alt="" />` : '';
+    const dot = medsDone(d) ? '<span class="dot" title="İlaçlar tamam"></span>' : '';
+    const stk = d && d.stickers && d.stickers.length ? `<div class="sticker-row">${d.stickers.slice(0, 4).map(stHtml).join('')}</div>` : '';
+    const drw = d && d.drawing ? `<img class="dr" src="${d.drawing}" alt="" />` : '';
+    return `<div class="cell${out ? ' out' : ''}" data-key="${k}" role="button" tabindex="0" aria-label="${k}">
+      ${drw}<span class="num${isToday ? ' today' : ''}">${dt.getDate()}</span>${dot}${note}${stk}${thumb}
+    </div>`;
+  }
+
+  function monthHtml() {
+    const a = state.anchor, y = a.getFullYear(), m = a.getMonth();
+    const offset = (new Date(y, m, 1).getDay() + 6) % 7;
+    const dim = new Date(y, m + 1, 0).getDate();
+    const weeks = Math.ceil((offset + dim) / 7);
+    const start = new Date(y, m, 1 - offset);
+    const cellAt = i => { const dt = addDays(start, i); return dayCell(dt, dt.getMonth() !== m); };
+    const pageCells = (from, to) => {
+      let h = '';
+      for (let w = 0; w < weeks; w++) for (let d = from; d <= to; d++) h += cellAt(w * 7 + d);
+      return h;
+    };
+    const heads = (from, to) => {
+      let h = '';
+      for (let d = from; d <= to; d++) h += `<div class="th"><span>${TR_D[d]}</span><small>${EN_SHORT[d]}</small></div>`;
+      return h;
+    };
+    const prevM = new Date(y, m - 1, 1), nextM = new Date(y, m + 1, 1);
+    const rows = `repeat(${weeks}, minmax(104px, 1fr))`;
+    return `
+      <div class="book">
+        <section class="page left">
+          <div class="heads" style="grid-template-columns:repeat(4,1fr)">${heads(0, 3)}</div>
+          <div class="gbody" style="grid-template-columns:repeat(4,1fr);grid-template-rows:${rows}">${pageCells(0, 3)}</div>
+        </section>
+        <section class="page right">
+          <div class="heads" style="grid-template-columns:repeat(3,1fr)">${heads(4, 6)}</div>
+          <div class="gbody" style="grid-template-columns:repeat(3,1fr);grid-template-rows:${rows}">${pageCells(4, 6)}</div>
+        </section>
+        <aside class="edge">
+          <div>
+            <div class="bigno">${pad(m + 1)}</div>
+            <div class="mname" style="margin-top:8px">${TR_M[m]} / ${EN_M[m]} ${y}</div>
+          </div>
+          <div class="minis">${miniCal(prevM)}${miniCal(nextM)}</div>
+        </aside>
+      </div>`;
+  }
+
+  function weekHtml() {
+    const mon = mondayOf(state.anchor);
+    const mm = mon.getMonth(), y = mon.getFullYear();
+    const wk = isoWeek(mon);
+    const prevM = new Date(y, mm - 1, 1), nextM = new Date(y, mm + 1, 1);
+    let h = `<div class="wgrid">
+      <div class="wbox whead">
+        <div class="bigno sm">${pad(mm + 1)}</div>
+        <div class="mname">${TR_M[mm]} / ${EN_M[mm]} ${y}</div>
+        <div class="myear">Hafta ${wk} · Week ${wk}</div>
+        <div class="minis">${miniCal(prevM)}${miniCal(nextM)}</div>
+      </div>`;
+    const todayKey = keyOf(new Date());
+    for (let i = 0; i < 7; i++) {
+      const dt = addDays(mon, i);
+      const k = keyOf(dt);
+      const d = state.days.get(k);
+      h += `<div class="wbox" data-key="${k}" role="button" tabindex="0">
+        ${d && d.drawing ? `<img class="dr" src="${d.drawing}" alt="" />` : ''}
+        <div class="wtop">
+          <span class="num${k === todayKey ? ' today' : ''}">${dt.getDate()}</span>
+          <span class="wname">${TR_D[i]} <small>${EN_D[i]}</small></span>
+          ${medsDone(d) ? '<span class="dot" title="İlaçlar tamam"></span>' : ''}
+        </div>
+        ${d && d.note.trim() ? `<p class="wnote">${esc(d.note.trim())}</p>` : '<p class="wempty">—</p>'}
+        ${d && d.events.length ? `<ul class="wev">${d.events.map(e => `<li><b>${esc(e.time)}</b>${esc(e.title)}</li>`).join('')}</ul>` : ''}
+        ${d && d.stickers && d.stickers.length ? `<div class="sticker-row">${d.stickers.map(stHtml).join('')}</div>` : ''}
+        <div class="wfoot">
+          ${d && d.photo ? `<img class="thumb2" src="${d.photo}" alt="" />` : ''}
+          <span class="muted">${medCount(k, d)}</span>
+        </div>
+      </div>`;
+    }
+    return h + '</div>';
+  }
+
+  function medsHtml() {
+    const d = getDay(keyOf(new Date()));
+    const list = state.meds.length
+      ? state.meds.map(m => `<div class="item">
+          <div>${m.icon ? esc(m.icon) + ' ' : ''}<b>${esc(m.name)}</b> <span class="muted">${esc(m.time)} · ${daysLabel(m)}</span></div>
+          <button class="x" data-action="mdel" data-id="${m.id}" aria-label="Sil">×</button>
+        </div>`).join('')
+      : '<p class="hint">Henüz ilaç eklenmedi.</p>';
+    const todays = medsOn(keyOf(new Date()));
+    const today = todays.length
+      ? todays.map(m => `<label class="chk">
+          <input type="checkbox" data-today-med="${m.id}" ${d.meds[m.id] ? 'checked' : ''} />
+          <span>${esc(m.name)}</span> <span class="muted">${esc(m.time)}</span>
+        </label>`).join('')
+      : '<p class="hint">Önce yukarıdan ilaç ekleyin.</p>';
+    return `<div class="meds">
+      <div class="card">
+        <h3>Yeni ilaç <small>New medication</small></h3>
+        <div class="row">
+          <input class="ln grow" id="mName" type="text" placeholder="İlaç adı / Name" maxlength="80" />
+          <input class="ln" id="mTime" type="time" value="08:00" />
+          <button class="btn primary small" data-action="madd">Ekle</button>
+        </div>
+        <div class="chips">${ICONS.map(i => `<button type="button" data-ficon="${i}" class="${formIcon === i ? 'on' : ''}">${i}</button>`).join('')}</div>
+        <div class="chips">${TR_SHORT.map((x, i) => `<button type="button" data-fday="${i}" class="${formDays.includes(i) ? 'on' : ''}">${x}</button>`).join('')}</div>
+        <p class="hint">Simge seçebilirsin (isteğe bağlı). Gün seçmezsen her gün görünür.</p>
+      </div>
+      <div class="card">
+        <h3>İlaç listem <small>My medications</small></h3>
+        ${list}
+      </div>
+      <div class="card">
+        <h3>Bugün · ${fmtLong(new Date())}</h3>
+        ${today}
+        <p class="hint">Tikler bugünün günlük kaydına işlenir. Takvime eklemek için gün detayını açın.</p>
+      </div>
+    </div>`;
+  }
+
+  function listHtml() {
+    const rows = state.list.map((v, i) => `<div class="lrow"><span class="lno">${i + 1}</span><input class="lin" type="text" value="${esc(v)}" data-li="${i}" maxlength="120" aria-label="Madde ${i + 1}" /></div>`).join('');
+    return `<div class="mylistwrap">
+      <h3 class="ltitle">My list</h3>
+      <div class="mylist">${rows}</div>
+      <p class="hint">Her satıra yaz; değişiklikler otomatik kaydedilir.</p>
+    </div>`;
+  }
+
+  function renderTop() {
+    $$('.seg [data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === state.view));
+    const noNav = state.view === 'meds' || state.view === 'list';
+    $('#nav').style.visibility = noNav ? 'hidden' : 'visible';
+    $('#drawBtn').style.visibility = noNav ? 'hidden' : 'visible';
+    const a = state.anchor;
+    if (state.view === 'month') {
+      $('#navLabel').textContent = `${TR_M[a.getMonth()]} ${a.getFullYear()} · ${EN_M[a.getMonth()]}`;
+    } else if (state.view === 'week') {
+      const mon = mondayOf(a), sun = addDays(mon, 6);
+      $('#navLabel').textContent = `${mon.getDate()} ${TR_M[mon.getMonth()]} – ${sun.getDate()} ${TR_M[sun.getMonth()]} ${sun.getFullYear()}`;
+    } else {
+      $('#navLabel').textContent = '';
+    }
+  }
+
+  function render() {
+    renderTop();
+    const main = $('#main');
+    if (state.view === 'month') main.innerHTML = monthHtml();
+    else if (state.view === 'week') main.innerHTML = weekHtml();
+    else if (state.view === 'list') main.innerHTML = listHtml();
+    else main.innerHTML = medsHtml();
+    if (!state.drawKey) {
+      const rec = state.days.get(pageKeyFor());
+      const img = $('#pageImg');
+      img.src = rec && rec.drawing ? rec.drawing : '';
+      img.hidden = !(rec && rec.drawing);
+    }
+  }
+
+  /* ================= Gün detay modalı ================= */
+  function openDay(k) {
+    state.openKey = k;
+    pads.day.reset();
+    pads.day.load(getDay(k).drawing || '');
+    renderSheet();
+    $('#ov').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeDay() {
+    $('#ov').classList.remove('open');
+    document.body.style.overflow = '';
+    state.openKey = null;
+    render();
+  }
+
+  function renderSheet() {
+    const k = state.openKey;
+    if (!k) return;
+    const dt = parseKey(k);
+    const wd = (dt.getDay() + 6) % 7;
+    const d = getDay(k);
+
+    $('#shDate').textContent = `${dt.getDate()} ${TR_M[dt.getMonth()]} ${dt.getFullYear()} · ${TR_D[wd]}`;
+    $('#shSub').textContent = `${dt.getDate()} ${EN_M[dt.getMonth()]} ${dt.getFullYear()} · ${EN_D[wd]}`;
+
+    // Not
+    $('#note').value = d.note;
+    $('#noteActs').innerHTML = d.note.trim()
+      ? `<button class="link" data-ics-note="1">Telefon Takvimine Ekle</button>
+         <a class="link" href="${esc(gcalUrl('Günlük not: ' + firstLine(d.note).slice(0, 60), allDayRange(k), d.note))}" target="_blank" rel="noopener">Google Takvim'de Aç</a>`
+      : '<span class="hint" style="margin:0">Not yazıp kaydedince takvim seçenekleri görünür.</span>';
+
+    // Etkinlikler
+    $('#evList').innerHTML = d.events.length
+      ? d.events.map(ev => {
+          const r = timedRange(k, ev.time, 60);
+          const g = gcalUrl(ev.title, r, 'Kişisel Dijital Ajanda');
+          return `<div class="item">
+            <div><b>${esc(ev.title)}</b> <span class="muted">${esc(ev.time)}</span></div>
+            <div class="acts">
+              <button class="link" data-ics-ev="${ev.id}">Telefon Takvimine Ekle</button>
+              <a class="link" href="${esc(g)}" target="_blank" rel="noopener">Google Takvim'de Aç</a>
+              <button class="x" data-del-ev="${ev.id}" aria-label="Sil">×</button>
+            </div>
+          </div>`;
+        }).join('')
+      : '<p class="hint">Bu güne etkinlik yok.</p>';
+
+    // Fotoğraf
+    $('#photoBox').innerHTML = d.photo
+      ? `<img class="photo" src="${d.photo}" alt="Günün fotoğrafı" />`
+      : '<div class="photo-empty">Fotoğraf eklenmedi</div>';
+    $('#photoNote').value = d.photoNote || '';
+    $('#photoDel').disabled = !d.photo;
+
+    // Stickerlar
+    $('#stkList').innerHTML = (d.stickers || []).map(s => `<button class="x" data-del-stk="${s.id}" style="font-size:24px;transform:rotate(${tilt(s.id)}deg)" title="Kaldır">${esc(s.e)}</button>`).join('')
+      || '<span class="hint" style="margin:0">Aşağıdan seçip ekleyin; üstüne tıklayınca kalkar.</span>';
+
+    // İlaçlar
+    const onDay = medsOn(k);
+    $('#medList').innerHTML = onDay.length
+      ? onDay.map(m => {
+          const g = gcalUrl(`İlaç: ${m.name}`, timedRange(k, m.time, 10), 'İlaç hatırlatıcısı', 'RRULE:' + rruleOf(m));
+          return `<div class="item">
+            <label class="chk">
+              <input type="checkbox" data-med="${m.id}" ${d.meds[m.id] ? 'checked' : ''} />
+              <span>${esc(m.name)}</span> <span class="muted">${esc(m.time)}</span>
+            </label>
+            <div class="acts">
+              <button class="link" data-ics-med="${m.id}">Telefon Takvimine Ekle</button>
+              <a class="link" href="${esc(g)}" target="_blank" rel="noopener">Google Takvim'de Aç</a>
+            </div>
+          </div>`;
+        }).join('')
+      : '<p class="hint">Henüz ilaç tanımlanmadı. "İlaçlarım" sekmesinden ekleyebilirsiniz.</p>';
+  }
+
+  /* ================= Olay bağlama ================= */
+  function shift(n) {
+    const a = state.anchor;
+    state.anchor = state.view === 'week'
+      ? addDays(a, 7 * n)
+      : new Date(a.getFullYear(), a.getMonth() + n, 1);
+    render();
+  }
+
+  $$('.seg [data-view]').forEach(b => b.addEventListener('click', () => { state.view = b.dataset.view; render(); }));
+  $('#prev').addEventListener('click', () => shift(-1));
+  $('#next').addEventListener('click', () => shift(1));
+  $('#today').addEventListener('click', () => { state.anchor = startOfToday(); render(); });
+
+  $('#main').addEventListener('click', async e => {
+    const dayEl = e.target.closest('[data-key]');
+    if (dayEl) { openDay(dayEl.dataset.key); return; }
+    const go = e.target.closest('[data-goto]');
+    if (go) {
+      state.anchor = parseKey(go.dataset.goto);
+      if (state.view === 'meds') state.view = 'month';
+      render();
+      return;
+    }
+    const fd = e.target.closest('[data-fday]');
+    if (fd) {
+      const i = Number(fd.dataset.fday);
+      formDays = formDays.includes(i) ? formDays.filter(x => x !== i) : [...formDays, i];
+      fd.classList.toggle('on');
+      return;
+    }
+    const fi = e.target.closest('[data-ficon]');
+    if (fi) {
+      formIcon = fi.dataset.ficon === formIcon ? '' : fi.dataset.ficon;
+      $$('[data-ficon]').forEach(b => b.classList.toggle('on', b.dataset.ficon === formIcon));
+      return;
+    }
+    const btn = e.target.closest('[data-action]');
+    if (!btn) return;
+    if (btn.dataset.action === 'madd') {
+      const name = $('#mName').value.trim();
+      if (!name) { $('#mName').focus(); return; }
+      const m = { id: uid(), name, time: $('#mTime').value || '08:00', icon: formIcon, days: formDays.slice().sort((a, b) => a - b) };
+      formDays = [];
+      formIcon = '';
+      state.meds.push(m);
+      sortMeds();
+      await dbPut('meds', m);
+      render();
+    } else if (btn.dataset.action === 'mdel') {
+      if (!confirm('Bu ilacı silmek istiyor musunuz?')) return;
+      state.meds = state.meds.filter(x => x.id !== btn.dataset.id);
+      await dbDel('meds', btn.dataset.id);
+      render();
+    }
+  });
+
+  $('#main').addEventListener('change', async e => {
+    if (e.target.dataset.li !== undefined) {
+      state.list[Number(e.target.dataset.li)] = e.target.value;
+      await dbPut('lists', { id: 'mylist', items: state.list });
+      return;
+    }
+    const id = e.target.dataset.todayMed;
+    if (!id) return;
+    const d = getDay(keyOf(new Date()));
+    d.meds[id] = e.target.checked;
+    await saveDay(d);
+    render();
+  });
+
+  $('#main').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && e.target.matches('[data-key]')) openDay(e.target.dataset.key);
+  });
+
+  // Modal
+  const ov = $('#ov');
+  ov.addEventListener('click', async e => {
+    const t = e.target;
+    if (t === ov) { closeDay(); return; }
+    if (t.id === 'shClose' || t.id === 'shSave') { closeDay(); return; }
+    const k = state.openKey;
+    if (!k) return;
+
+    if (t.id === 'evAdd') {
+      const title = $('#evTitle').value.trim();
+      if (!title) { $('#evTitle').focus(); return; }
+      const d = getDay(k);
+      d.events.push({ id: uid(), title, time: $('#evTime').value || '09:00' });
+      d.events.sort((a, b) => a.time.localeCompare(b.time));
+      await saveDay(d);
+      $('#evTitle').value = '';
+      renderSheet();
+    } else if (t.dataset.delEv) {
+      const d = getDay(k);
+      d.events = d.events.filter(x => x.id !== t.dataset.delEv);
+      await saveDay(d);
+      renderSheet();
+    } else if (t.dataset.icsEv) {
+      const ev = getDay(k).events.find(x => x.id === t.dataset.icsEv);
+      if (ev) {
+        const r = timedRange(k, ev.time, 60);
+        downloadIcs(`etkinlik-${k}-${safeName(ev.title)}.ics`, buildIcs([{
+          uid: ev.id, summary: ev.title, description: 'Kişisel Dijital Ajanda',
+          dtstart: r.start, dtend: r.end, alarm: alarmOn()
+        }]));
+      }
+    } else if (t.dataset.icsMed) {
+      const m = state.meds.find(x => x.id === t.dataset.icsMed);
+      if (m) {
+        const r = timedRange(k, m.time, 10);
+        downloadIcs(`ilac-${k}-${safeName(m.name)}.ics`, buildIcs([{
+          uid: `${m.id}-${k}`, summary: `İlaç: ${m.name}`, description: 'İlaç hatırlatıcısı',
+          dtstart: r.start, dtend: r.end, rrule: rruleOf(m), alarm: alarmOn()
+        }]));
+      }
+    } else if (t.dataset.icsNote) {
+      const d = getDay(k);
+      if (d.note.trim()) {
+        const r = allDayRange(k);
+        downloadIcs(`not-${k}.ics`, buildIcs([{
+          uid: `note-${k}`, summary: 'Günlük not: ' + firstLine(d.note).slice(0, 60),
+          description: d.note, allDay: true, dtstart: r.start, dtend: r.end
+        }]));
+      }
+    } else if (t.dataset.stk) {
+      const d = getDay(k);
+      d.stickers = [...(d.stickers || []), { id: uid(), e: t.dataset.stk }];
+      await saveDay(d);
+      renderSheet();
+    } else if (t.dataset.delStk) {
+      const d = getDay(k);
+      d.stickers = (d.stickers || []).filter(s => s.id !== t.dataset.delStk);
+      await saveDay(d);
+      renderSheet();
+    } else if (t.id === 'photoDel') {
+      const d = getDay(k);
+      d.photo = null;
+      await saveDay(d);
+      renderSheet();
+    }
+  });
+
+  ov.addEventListener('change', async e => {
+    const t = e.target;
+    const k = state.openKey;
+    if (!k) return;
+    if (t.id === 'note') {
+      const d = getDay(k);
+      d.note = t.value;
+      await saveDay(d);
+      renderSheet();
+    } else if (t.id === 'photoNote') {
+      const d = getDay(k);
+      d.photoNote = t.value;
+      await saveDay(d);
+    } else if (t.id === 'photoIn') {
+      const f = t.files && t.files[0];
+      t.value = '';
+      if (!f) return;
+      try {
+        const data = await compressImage(f, 800);
+        const d = getDay(k);
+        d.photo = data;
+        await saveDay(d);
+        renderSheet();
+      } catch (err) {
+        alert('Fotoğraf yüklenemedi.');
+      }
+    } else if (t.dataset.med) {
+      const d = getDay(k);
+      d.meds[t.dataset.med] = t.checked;
+      await saveDay(d);
+      renderSheet();
+    }
+  });
+
+  ov.addEventListener('keydown', e => {
+    if (e.target.id === 'evTitle' && e.key === 'Enter') { e.preventDefault(); $('#evAdd').click(); }
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && ov.classList.contains('open')) closeDay();
+  });
+
+  // Yedekleme / geri yükleme
+  $('#exportBtn').addEventListener('click', () => {
+    const data = {
+      app: 'kisisel-dijital-ajanda', version: 1, exportedAt: new Date().toISOString(),
+      meds: state.meds, days: Array.from(state.days.values()), lists: [{ id: 'mylist', items: state.list }]
+    };
+    downloadFile(`ajanda-yedek-${keyOf(new Date())}.json`, JSON.stringify(data), 'application/json');
+  });
+  $('#importBtn').addEventListener('click', () => $('#importFile').click());
+  $('#importFile').addEventListener('change', async e => {
+    const f = e.target.files[0];
+    e.target.value = '';
+    if (!f) return;
+    try {
+      const data = JSON.parse(await f.text());
+      if (!Array.isArray(data.days) || !Array.isArray(data.meds)) throw new Error('format');
+      if (!confirm('Mevcut tüm veriler yedekteki verilerle değiştirilecek. Devam edilsin mi?')) return;
+      await dbReplaceAll('days', data.days);
+      await dbReplaceAll('meds', data.meds);
+      if (Array.isArray(data.lists)) await dbReplaceAll('lists', data.lists);
+      await loadAll();
+      render();
+      alert('Yedek geri yüklendi.');
+    } catch (err) {
+      alert('Geçersiz yedek dosyası.');
+    }
+  });
+
+  $('#stkPal').innerHTML = STICKERS.map(s => `<button type="button" data-stk="${s}">${s}</button>`).join('');
+
+  const pads = {
+    day: attachPad($('#dayCv'), 'day', onDayDraw),
+    page: attachPad($('#pageCv'), 'page', onPageDraw)
+  };
+  $('#dayTbar').innerHTML = toolbarHtml('day');
+  $('#pageTbar').innerHTML = toolbarHtml('page');
+
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-act]');
+    if (!b) return;
+    const p = b.dataset.p, act = b.dataset.act;
+    if (act === 'col') { pens[p].color = b.dataset.col; pens[p].eraser = false; }
+    else if (act === 'eraser') pens[p].eraser = !pens[p].eraser;
+    else if (act === 'undo') pads[p].undo();
+    else if (act === 'clear') { if (!confirm('Çizim temizlensin mi?')) return; pads[p].clear(); }
+    $(p === 'day' ? '#dayTbar' : '#pageTbar').innerHTML = toolbarHtml(p);
+  });
+  document.addEventListener('input', e => {
+    if (e.target.dataset && e.target.dataset.act === 'size') pens[e.target.dataset.p].size = Number(e.target.value);
+  });
+  $('#drawBtn').addEventListener('click', enterPageDraw);
+  $('#drawDone').addEventListener('click', exitPageDraw);
+
+  /* ================= Başlat ================= */
+  (async function init() {
+    try {
+      await loadAll();
+    } catch (err) {
+      console.error(err);
+      alert('Veritabanı açılamadı. Tarayıcınız IndexedDB desteklemiyor olabilir.');
+    }
+    render();
+  })();
+})();
+</script>
+</body>
+</html>
